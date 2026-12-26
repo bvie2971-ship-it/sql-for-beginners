@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SQL for beginners</title>
+<meta name="description" content="Learn SQL in 15 short lessons with a real database in your browser. Works offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#2b36c9">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1030);--ink:light-dark(#11163a,#eceefc);--soft:light-dark(#e9ecff,#1a2152);--mute:light-dark(#4c5279,#b3b9e2);--line:light-dark(#c5cbf2,#39427f);--blue:#2b36c9;--link:light-dark(#2b36c9,#a9b3ff);--sun:#ffc928;--ok:light-dark(#0b6b3a,#7fe0a8);--bad:light-dark(#a8201a,#ffaaa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1240px)/2),4vw)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code,pre,textarea{font-family:"Red Hat Mono",ui-monospace,monospace}code{overflow-wrap:anywhere}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:0;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding-bottom:0}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+.top p{margin:10px 0 0;max-width:56ch}
+.prog{flex:0 1 260px}#install{background:var(--sun);color:#11163a;margin-bottom:12px}.prog b{display:block;margin-bottom:6px}
+.bar{height:10px;background:#1a2290;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sun)}
+#nav{display:flex;gap:4px;margin-top:24px}
+#nav a{color:#fff;text-decoration:none;padding:11px 14px;border-radius:6px 6px 0 0;font-weight:500;white-space:nowrap}
+#nav a:hover{background:#1a2290}#nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}
+</style>
+<header class="band top"><div class="row"><div><h1>SQL for beginners</h1><p>15 short lessons. Read the idea, run the example, then solve the exercises on a real database. Nothing to install.</p></div>
+<div class="prog"><button id="install" hidden>Install the app</button><b id="pt">0 exercises solved</b><div class="bar"><i id="pb"></i></div></div></div>
+<nav id="nav" class="scroll" aria-label="Lessons"></nav></header>
+
+<style>
+#lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){#lesson{grid-template-columns:minmax(0,1fr)}}
+#txt h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:14px}#txt p{margin:0 0 14px;max-width:66ch}
+#txt p code,#task code,.note code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:.92em}
+.parts{margin:20px 0;display:grid;gap:6px}
+.parts div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;background:var(--soft);padding:10px 14px;border-radius:6px;align-items:center}
+.parts code{font-weight:600;color:var(--link);white-space:pre-wrap}.parts span{font-size:15px}
+.note{background:var(--sun);color:#11163a;padding:14px 16px;border-radius:6px}.note code{background:#ffe48c}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.go button{background:var(--soft);color:var(--ink)}.go button:disabled{opacity:.45;cursor:default}
+#lab{background:#10164a;color:#fff;border-radius:10px;padding:18px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button{background:#242d78;color:#fff;font-weight:500;padding:8px 14px}#tabs button[aria-pressed=true]{background:#fff;color:#11163a;font-weight:700}
+#task{margin:16px 0 12px;font-size:17px}#task code{background:#2c3690}
+textarea{display:block;width:100%;min-height:170px;resize:vertical;background:#080c2e;color:#fff;border:1px solid #4a55b5;border-radius:6px;padding:14px;font-size:16px;line-height:1.5;tab-size:2}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts button{background:#242d78;color:#fff}.acts #run{background:var(--sun);color:#11163a}.acts button:disabled{opacity:.6}
+#msg{margin:14px 0 0;min-height:1.5em;font-weight:500;white-space:pre-line}#msg.ok{color:#8df0b6}#msg.bad{color:#ffb9b2}
+#out{margin-top:10px;max-height:360px;overflow:auto;background:var(--bg);color:var(--ink);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:var(--soft)}td.num{font-variant-numeric:tabular-nums}td i{color:var(--mute)}
+.hint{font-size:14px;color:#c3c9f5;margin:12px 0 0}
+</style>
+<main id="lesson" class="band"><section id="txt"></section>
+<section id="lab" aria-label="SQL editor"><div id="tabs"></div><div id="task"></div>
+<textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your SQL query"></textarea>
+<div class="acts"><button id="run" disabled>Loading database…</button><button id="tip">Hint</button><button id="sol">Show solution</button><button id="rst">Reset</button></div>
+<p id="msg" role="status"></p><div id="out"></div>
+<p class="hint">Ctrl + Enter (or ⌘ + Enter) runs the query. The database restarts fresh on every run, so you cannot break anything.</p></section></main>
+
+<style>
+#data{background:var(--soft)}#data h2{font-size:clamp(26px,3vw,34px)}#data>p{max-width:66ch}
+#tbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+#tbl h3{font-size:20px;margin-bottom:4px}#tbl p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+#tbl .scroll{max-height:380px;overflow:auto;background:var(--bg);border-radius:6px}#tbl th{position:sticky;top:0}
+</style>
+<section id="data" class="band"><h2>The shop database</h2><p>Every lesson uses these three tables from an invented Moroccan online shop. Prices are in dirhams (MAD). An empty value is called <code>NULL</code>.</p><div id="tbl"></div></section>
+
+<script>
+/*DATA*/
+const SEED=`CREATE TABLE customers(id INTEGER PRIMARY KEY,name TEXT,city TEXT,email TEXT,joined TEXT);
+INSERT INTO customers VALUES
+(1,'Amina','Marrakech','amina@example.com','2025-01-12'),(2,'Youssef','Casablanca','youssef@example.com','2025-02-03'),
+(3,'Fatima','Agadir',NULL,'2025-02-20'),(4,'Omar','Marrakech','omar@example.com','2025-03-08'),
+(5,'Salma','Rabat','salma@example.com','2025-04-15'),(6,'Hassan','Agadir','hassan@example.com','2025-05-01'),
+(7,'Nadia','Casablanca',NULL,'2025-06-19'),(8,'Karim','Fes','karim@example.com','2025-07-22'),
+(9,'Sara','Marrakech','sara@example.com','2025-08-30'),(10,'Idir','Tiznit',NULL,'2025-09-14');
+CREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT,category TEXT,price INTEGER);
+INSERT INTO products VALUES
+(1,'Argan oil','Beauty',120),(2,'Black soap','Beauty',35),(3,'Tea glasses','Kitchen',90),(4,'Tagine','Kitchen',150),
+(5,'Teapot','Kitchen',220),(6,'Wool rug','Home',900),(7,'Lantern','Home',260),(8,'Leather bag','Fashion',450);
+CREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER,product_id INTEGER,quantity INTEGER,order_date TEXT);
+INSERT INTO orders VALUES
+(1,1,1,2,'2025-09-02'),(2,2,4,1,'2025-09-05'),(3,1,3,1,'2025-09-11'),(4,4,6,1,'2025-09-18'),(5,3,2,4,'2025-09-25'),
+(6,5,5,1,'2025-10-01'),(7,2,1,3,'2025-10-04'),(8,6,7,2,'2025-10-09'),(9,1,8,1,'2025-10-15'),(10,8,2,2,'2025-10-21'),
+(11,4,3,2,'2025-10-28'),(12,9,1,1,'2025-11-03'),(13,5,4,2,'2025-11-07'),(14,2,6,1,'2025-11-12'),(15,3,1,1,'2025-11-16'),
+(16,6,3,3,'2025-11-20'),(17,1,2,5,'2025-11-25'),(18,9,7,1,'2025-11-29'),(19,4,1,2,'2025-12-02'),(20,2,5,1,'2025-12-08');`;
+const L=[
+{n:'Tables',t:'A database is a set of tables',p:['A table looks like a sheet in Excel. Each <b>row</b> is one thing (one customer). Each <b>column</b> is one fact about it (name, city).','SQL is the language you use to ask questions to these tables. A question is called a <b>query</b>. The simplest one says: show me everything in this table.'],
+parts:[['SELECT *','show all the columns'],['FROM customers','from this table'],[';','end of the query']],
+x:'SELECT *\nFROM customers;',note:'SQL keywords work in capitals or small letters. Capitals only make the query easier to read.',
+q:[{t:'Show everything in the <code>products</code> table.',h:'Change only the table name in the example.',s:'SELECT *\nFROM products;'},{t:'Show everything in the <code>orders</code> table.',h:'The table name comes after FROM.',s:'SELECT *\nFROM orders;'}]},
+{n:'SELECT',t:'Choose the columns you need',p:['You rarely need every column. Write the names you want after <code>SELECT</code>, with a comma between them.','You can also calculate a new column, and give it a clear name with <code>AS</code>.'],
+parts:[['SELECT name, price','show these two columns'],['price * 2 AS price_for_two','calculate and name a column'],['FROM products','from this table']],
+x:'SELECT name, price, price * 2 AS price_for_two\nFROM products;',note:'Common mistake: a comma after the last column. <code>SELECT name, price, FROM</code> gives an error.',
+q:[{t:'Show the <code>name</code> and <code>city</code> of every customer.',h:'SELECT column1, column2 FROM table',s:'SELECT name, city\nFROM customers;'},{t:'Show each product <code>name</code> and its price with 20% tax added. Name the new column <code>price_with_tax</code>.',h:'Adding 20% means multiplying by 1.2.',s:'SELECT name, price * 1.2 AS price_with_tax\nFROM products;'}]},
+{n:'WHERE',t:'Keep only the rows you want',p:['<code>WHERE</code> is a filter. SQL tests each row and keeps it only when the condition is true.','You can compare with <code>=</code>, <code>&lt;&gt;</code> (different), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> and <code>&lt;=</code>.'],
+parts:[['SELECT name, price','show these columns'],['FROM products','from this table'],['WHERE price > 200','only if the price is above 200']],
+x:'SELECT name, price\nFROM products\nWHERE price > 200;',note:'Text needs single quotes: <code>\'Agadir\'</code>. Numbers do not: <code>200</code>.',
+q:[{t:'Show all columns for the customers who live in Marrakech.',h:"WHERE city = '...'",s:"SELECT *\nFROM customers\nWHERE city = 'Marrakech';"},{t:'Show the <code>name</code> and <code>price</code> of products that cost 120 MAD or less.',h:'"Or less" is <=',s:'SELECT name, price\nFROM products\nWHERE price <= 120;'}]},
+{n:'AND, OR, LIKE',t:'Combine several conditions',p:['<code>AND</code> needs both conditions to be true. <code>OR</code> needs at least one.','Three shortcuts save time: <code>IN</code> checks a list, <code>BETWEEN</code> checks a range (both ends included), and <code>LIKE</code> searches in text, where <code>%</code> means “any characters”.'],
+parts:[["city IN ('Agadir', 'Fes')",'the city is in this list'],['price BETWEEN 100 AND 300','from 100 to 300'],["name LIKE 'S%'",'the name starts with S']],
+x:"SELECT name, category, price\nFROM products\nWHERE category = 'Kitchen'\n  AND price BETWEEN 100 AND 300;",note:'When you mix AND and OR, use brackets: <code>WHERE (a OR b) AND c</code>. Without them, SQL does AND first.',
+q:[{t:'Show all columns for customers from Agadir or Casablanca.',h:"Use IN ('...', '...') or two conditions with OR.",s:"SELECT *\nFROM customers\nWHERE city IN ('Agadir', 'Casablanca');"},{t:'Show the <code>name</code> of every product that starts with the letter T and costs more than 100 MAD.',h:"LIKE 'T%' together with AND",s:"SELECT name\nFROM products\nWHERE name LIKE 'T%'\n  AND price > 100;"}]},
+{n:'ORDER BY',t:'Sort the result and take the top',p:['<code>ORDER BY</code> sorts the rows. The normal order goes up (<code>ASC</code>). Add <code>DESC</code> to go down, from the biggest to the smallest.','<code>LIMIT</code> keeps only the first rows. Together they answer every “top 3” question.'],
+parts:[['ORDER BY price DESC','most expensive first'],['LIMIT 3','keep the first three rows']],
+x:'SELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 3;',note:'Without ORDER BY, the database can return rows in any order. If order matters, always write it.',
+q:[{t:'Show the <code>name</code> and <code>price</code> of all products, cheapest first.',h:'Going up is the normal order, so DESC is not needed.',s:'SELECT name, price\nFROM products\nORDER BY price;',o:1},{t:'Show the <code>name</code> and <code>joined</code> date of the 3 customers who joined most recently, newest first.',h:'Dates sort like numbers here. The newest is the biggest.',s:'SELECT name, joined\nFROM customers\nORDER BY joined DESC\nLIMIT 3;',o:1}]},
+{n:'DISTINCT, NULL',t:'Remove duplicates and find missing values',p:['<code>DISTINCT</code> shows each different value once.','<code>NULL</code> means “no value here”. It is not zero and not empty text. You cannot test it with <code>=</code>; you must write <code>IS NULL</code> or <code>IS NOT NULL</code>.'],
+parts:[['SELECT DISTINCT city','each city once'],['WHERE email IS NULL','the email is missing'],['WHERE email IS NOT NULL','the email exists']],
+x:'SELECT name, email\nFROM customers\nWHERE email IS NULL;',note:'Common mistake: <code>WHERE email = NULL</code> gives no error, but it always returns zero rows.',
+q:[{t:'Show the list of different product categories.',h:'SELECT DISTINCT ...',s:'SELECT DISTINCT category\nFROM products;'},{t:'Show the <code>name</code> and <code>email</code> of customers in Marrakech or Casablanca who have an email.',h:'Combine IN, AND and IS NOT NULL.',s:"SELECT name, email\nFROM customers\nWHERE city IN ('Marrakech', 'Casablanca')\n  AND email IS NOT NULL;"}]},
+{n:'COUNT, SUM, AVG',t:'Turn many rows into one number',p:['These functions read many rows and return one result. This is where data analysis begins.','<code>COUNT(*)</code> counts rows, <code>SUM</code> adds, <code>AVG</code> gives the average, <code>MIN</code> and <code>MAX</code> give the smallest and largest value.'],
+parts:[['COUNT(*)','how many rows'],['ROUND(AVG(price), 2)','average, with 2 decimals'],['MAX(price)','the highest price']],
+x:'SELECT COUNT(*) AS products,\n       ROUND(AVG(price), 2) AS average_price,\n       MIN(price) AS cheapest,\n       MAX(price) AS most_expensive\nFROM products;',note:'<code>COUNT(*)</code> counts all rows. <code>COUNT(email)</code> skips the rows where email is NULL.',
+q:[{t:'How many orders are in the <code>orders</code> table?',h:'COUNT(*)',s:'SELECT COUNT(*) AS total_orders\nFROM orders;'},{t:'What is the total <code>quantity</code> of items sold in all orders?',h:'Add the quantity column with SUM.',s:'SELECT SUM(quantity) AS items_sold\nFROM orders;'}]},
+{n:'GROUP BY',t:'Calculate once for each group',p:['“How many customers?” gives one number. “How many customers <b>in each city</b>?” needs groups.','<code>GROUP BY city</code> puts rows with the same city together, then calculates for each group. When you hear “per” or “for each”, think GROUP BY.'],
+parts:[['SELECT city, COUNT(*)','the group, and its number'],['FROM customers','from this table'],['GROUP BY city','one result row per city']],
+x:'SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city\nORDER BY customers DESC;',note:'Every column after SELECT must be either in GROUP BY or inside a function such as COUNT or SUM.',
+q:[{t:'For each <code>category</code>, show the category and its number of products.',h:'GROUP BY category',s:'SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category;'},{t:'For each <code>product_id</code> in <code>orders</code>, show the product_id and the total quantity sold.',h:'SUM(quantity), grouped by product_id',s:'SELECT product_id, SUM(quantity) AS sold\nFROM orders\nGROUP BY product_id;'}]},
+{n:'HAVING',t:'Filter the groups',p:['<code>WHERE</code> filters rows <b>before</b> they are grouped. <code>HAVING</code> filters groups <b>after</b> the calculation.','So a condition on <code>COUNT</code>, <code>SUM</code> or <code>AVG</code> goes in HAVING.'],
+parts:[['WHERE …','1. filter the rows'],['GROUP BY …','2. make the groups'],['HAVING …','3. filter the groups'],['ORDER BY …','4. sort the result']],
+x:'SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city\nHAVING COUNT(*) >= 2;',note:'You must write the clauses in this order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.',
+q:[{t:'Show each <code>customer_id</code> with 3 orders or more, and the number of orders.',h:'Group orders by customer_id, then HAVING COUNT(*) >= 3',s:'SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 3;'},{t:'Show each <code>category</code> with an average price above 200 MAD, and that average.',h:'HAVING AVG(price) > 200',s:'SELECT category, AVG(price) AS average_price\nFROM products\nGROUP BY category\nHAVING AVG(price) > 200;'}]},
+{n:'JOIN',t:'Connect two tables',p:['The <code>orders</code> table has only a <code>customer_id</code>, not the name. The name is in <code>customers</code>. <code>JOIN</code> puts the two together.','<code>ON</code> says how rows match: the customer_id in the order equals the id of the customer. The letters <code>o</code> and <code>c</code> are short names for the tables.'],
+parts:[['FROM orders o','start with orders, called o'],['JOIN customers c','add customers, called c'],['ON o.customer_id = c.id','match on the customer number']],
+x:'SELECT o.id, c.name, c.city, o.order_date\nFROM orders o\nJOIN customers c ON o.customer_id = c.id;',note:'Both tables have a column named <code>id</code>, so write <code>o.id</code> or <code>c.id</code>. A plain <code>id</code> gives an “ambiguous” error.',
+q:[{t:'For each order, show the order <code>id</code>, the product <code>name</code> and the <code>quantity</code>.',h:'JOIN products p ON o.product_id = p.id',s:'SELECT o.id, p.name, o.quantity\nFROM orders o\nJOIN products p ON o.product_id = p.id;'},{t:'For each order, show the customer name, the product name and the amount paid (quantity × price). You need two JOINs.',h:'Write one JOIN line for customers, then another for products.',s:'SELECT c.name, p.name AS product, o.quantity * p.price AS amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN products p ON o.product_id = p.id;'}]},
+{n:'LEFT JOIN',t:'Keep the rows with no match',p:['A normal JOIN hides customers who never ordered, because they match nothing.','<code>LEFT JOIN</code> keeps <b>all</b> rows from the first table. When there is no match, the columns from the second table are NULL. This is how you find what is missing.'],
+parts:[['FROM customers c','keep all the customers'],['LEFT JOIN orders o','add their orders, if any'],['WHERE o.id IS NULL','only those with no order']],
+x:'SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nORDER BY orders DESC;',note:'Here use <code>COUNT(o.id)</code>, not <code>COUNT(*)</code>. COUNT(*) would give 1 to a customer with no order.',
+q:[{t:'Show the <code>name</code> of customers who have never ordered.',h:'LEFT JOIN orders, then WHERE o.id IS NULL',s:'SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;'},{t:'Show every product <code>name</code> with its number of orders.',h:'Start FROM products, LEFT JOIN orders, then GROUP BY the product.',s:'SELECT p.name, COUNT(o.id) AS orders\nFROM products p\nLEFT JOIN orders o ON o.product_id = p.id\nGROUP BY p.id, p.name;'}]},
+{n:'CASE, dates',t:'Make categories and group by month',p:['<code>CASE</code> is SQL’s “if”. It gives each row a label based on conditions, tested from top to bottom.','For dates, <code>strftime(\'%Y-%m\', order_date)</code> keeps the year and the month, so you can count sales per month.'],
+parts:[["WHEN price < 100 THEN 'Low'",'first test'],["ELSE 'High'",'if no test is true'],['END AS level','close the CASE and name it']],
+x:"SELECT name, price,\n  CASE\n    WHEN price < 100 THEN 'Low'\n    WHEN price < 300 THEN 'Medium'\n    ELSE 'High'\n  END AS level\nFROM products;",note:'Date functions change between databases. This page uses SQLite. PostgreSQL uses <code>TO_CHAR(order_date, \'YYYY-MM\')</code> and MySQL uses <code>DATE_FORMAT(order_date, \'%Y-%m\')</code>.',
+q:[{t:'Show each month (like 2025-09) and its number of orders.',h:"SELECT and GROUP BY strftime('%Y-%m', order_date)",s:"SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month;"},{t:"Show each order <code>id</code>, its <code>quantity</code>, and a label: 'Big' if the quantity is 3 or more, otherwise 'Small'.",h:"CASE WHEN quantity >= 3 THEN 'Big' ELSE 'Small' END",s:"SELECT id, quantity,\n  CASE WHEN quantity >= 3 THEN 'Big' ELSE 'Small' END AS size\nFROM orders;"}]},
+{n:'Subqueries, WITH',t:'Use a query inside a query',p:['Some questions need two steps. “Which products cost more than average?” First find the average, then compare. Put the first step in brackets: this is a <b>subquery</b>.','For longer work, <code>WITH</code> gives a step a name, and you use it like a table. Analysts use it every day because it is easy to read.'],
+parts:[['WITH totals AS ( … )','step 1: save a result as “totals”'],['SELECT … FROM totals','step 2: use it like a table']],
+x:'WITH totals AS (\n  SELECT customer_id, COUNT(*) AS orders\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.name, t.orders\nFROM totals t\nJOIN customers c ON c.id = t.customer_id\nWHERE t.orders > 2;',note:'Build it in steps: run the inner query alone first, check it, then add the outer query.',
+q:[{t:'Show the <code>name</code> and <code>price</code> of products that cost more than the average price.',h:'WHERE price > (SELECT AVG(price) FROM products)',s:'SELECT name, price\nFROM products\nWHERE price > (SELECT AVG(price) FROM products);'},{t:'What is the average number of orders per customer, counting only customers who ordered? Use <code>WITH</code>.',h:'Step 1: count orders per customer_id. Step 2: AVG of that count.',s:'WITH totals AS (\n  SELECT customer_id, COUNT(*) AS orders\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT AVG(orders) AS average_orders\nFROM totals;'}]},
+{n:'Change data',t:'Create, add, change and delete',p:['Until now you only read data. These commands change it: <code>CREATE TABLE</code> makes a table, <code>INSERT</code> adds rows, <code>UPDATE</code> changes them and <code>DELETE</code> removes them.','A <b>primary key</b> is a column that identifies each row, like <code>id</code>. No two rows can have the same one.'],
+parts:[['INSERT INTO products …','add a new row'],['UPDATE products SET price = 40 WHERE id = 2','change one row'],['DELETE FROM orders WHERE id = 20','remove one row']],
+x:"CREATE TABLE suppliers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  city TEXT\n);\n\nINSERT INTO suppliers (id, name, city)\nVALUES (1, 'Atlas Crafts', 'Marrakech'),\n       (2, 'Souss Oils', 'Agadir');\n\nSELECT * FROM suppliers;",note:'Danger: <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code> changes <b>every</b> row. At work, run a SELECT with the same WHERE first.',
+q:[{t:"Add a product with id 9, name 'Spice box', category 'Kitchen' and price 75.",h:"INSERT INTO products (id, name, category, price) VALUES (...)",s:"INSERT INTO products (id, name, category, price)\nVALUES (9, 'Spice box', 'Kitchen', 75);",a:'SELECT * FROM products ORDER BY id'},{t:'Increase the price of all products in the Beauty category by 10 MAD.',h:"UPDATE products SET price = price + 10 WHERE ...",s:"UPDATE products\nSET price = price + 10\nWHERE category = 'Beauty';",a:'SELECT * FROM products ORDER BY id'}]},
+{n:'Final project',t:'Answer your manager’s questions',p:['You are the new junior data analyst of the shop. Your manager sends four questions. Use everything you have learned.','Revenue means <code>quantity × price</code>, so you need <code>orders</code> joined with <code>products</code>.','After this, install PostgreSQL or SQLite on your computer, practise on a public dataset you like, and publish your queries on GitHub. Then learn window functions such as <code>ROW_NUMBER() OVER</code>, which often come up in interviews.'],
+parts:[['Which tables?','FROM and JOIN'],['Which rows?','WHERE'],['Per what?','GROUP BY'],['Which order?','ORDER BY and LIMIT']],
+x:'SELECT SUM(o.quantity * p.price) AS total_revenue\nFROM orders o\nJOIN products p ON p.id = o.product_id;',note:'Before you write SQL, say the question in simple words, then answer the four questions above.',
+q:[{t:'Show the revenue of each <code>category</code>, highest first.',h:'Join, GROUP BY p.category, ORDER BY the sum DESC.',s:'SELECT p.category, SUM(o.quantity * p.price) AS revenue\nFROM orders o\nJOIN products p ON p.id = o.product_id\nGROUP BY p.category\nORDER BY revenue DESC;',o:1},{t:'Who are the 3 best customers? Show the name and the total amount spent, highest first.',h:'Join three tables, group by customer, then LIMIT 3.',s:'SELECT c.name, SUM(o.quantity * p.price) AS spent\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nJOIN products p ON p.id = o.product_id\nGROUP BY c.id, c.name\nORDER BY spent DESC\nLIMIT 3;',o:1},{t:'Show the revenue of each month (like 2025-09), from the oldest to the newest.',h:"Use strftime('%Y-%m', o.order_date) as the group.",s:"SELECT strftime('%Y-%m', o.order_date) AS month,\n       SUM(o.quantity * p.price) AS revenue\nFROM orders o\nJOIN products p ON p.id = o.product_id\nGROUP BY month\nORDER BY month;",o:1},{t:'Show every city where customers spent more than 1000 MAD in total, with the amount.',h:'Group by c.city, then use HAVING on the sum.',s:'SELECT c.city, SUM(o.quantity * p.price) AS revenue\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nJOIN products p ON p.id = o.product_id\nGROUP BY c.city\nHAVING SUM(o.quantity * p.price) > 1000;'}]}
+];
+function exec(SQL,sql,after){const d=new SQL.Database();try{d.run(SEED);const r=d.exec(sql);return after?d.exec(after)[0]:r[r.length-1]}finally{d.close()}}
+function judge(got,want,q){
+ if(!got)return 'Your query ran, but it returned no rows. Check your conditions.';
+ if(got.columns.length!==want.columns.length)return `You show ${got.columns.length} column(s), but the task asks for ${want.columns.length}.`;
+ if(got.values.length!==want.values.length)return `You have ${got.values.length} row(s), but the answer has ${want.values.length}.`;
+ const k=r=>JSON.stringify(r.map(v=>typeof v==='number'?Math.round(v*100)/100:v)),a=got.values.map(k),b=want.values.map(k);
+ if([...a].sort().join()!==[...b].sort().join())return 'The size is right, but some values are different. Check the columns, their order, and your calculation.';
+ if(q.o&&a.join()!==b.join())return 'The rows are right, but not in the right order. Check ORDER BY.';
+ return ''}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),KEY='sql-course-1';
+let S={done:{},draft:{},tab:{}},cur=0,SQL=null;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.done)S={...S,...v}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},total=L.reduce((n,l)=>n+l.q.length,0);
+const tab=()=>S.tab[cur]||0,id=()=>cur+'-'+tab(),Q=()=>tab()?L[cur].q[tab()-1]:null;
+const grid=r=>'<table><thead><tr>'+r.columns.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+r.values.map(v=>'<tr>'+v.map(x=>x===null?'<td><i>NULL</i></td>':`<td${typeof x==='number'?' class="num"':''}>${esc(x)}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+function nav(){const n=Object.keys(S.done).length;$('pt').textContent=`${n} of ${total} exercises solved`;$('pb').style.width=n/total*100+'%';
+ $('nav').innerHTML=L.map((l,i)=>`<a href="#lesson-${i+1}"${i===cur?' aria-current="page"':''}>${i+1}. ${esc(l.n)}${l.q.every((_,j)=>S.done[i+'-'+(j+1)])?' ✓':''}</a>`).join('')}
+function lab(){const l=L[cur],q=Q();
+ $('tabs').innerHTML=['Example',...l.q.map((_,j)=>'Exercise '+(j+1)+(S.done[cur+'-'+(j+1)]?' ✓':''))].map((t,j)=>`<button data-j="${j}" aria-pressed="${j===tab()}">${t}</button>`).join('');
+ $('task').innerHTML=q?q.t:'Run this example, then change it and run it again.';
+ $('sql').value=S.draft[id()]??(q?'':l.x);$('sql').placeholder='Write your query here';
+ $('tip').hidden=$('sol').hidden=!q;say('');$('out').innerHTML=''}
+function lesson(){const l=L[cur];
+ $('txt').innerHTML=`<h2>${l.t}</h2>`+l.p.map(p=>`<p>${p}</p>`).join('')+'<div class="parts">'+l.parts.map(([a,b])=>`<div><code>${esc(a)}</code><span>${b}</span></div>`).join('')+`</div><div class="note">${l.note}</div><div class="go"><button id="prev"${cur?'':' disabled'}>Previous</button><button id="next"${cur<L.length-1?'':' disabled'}>Next lesson</button></div>`;
+ $('prev').onclick=()=>location.hash='lesson-'+cur;$('next').onclick=()=>location.hash='lesson-'+(cur+2);
+ nav();lab();const a=$('nav').querySelector('[aria-current]');$('nav').scrollLeft=a.offsetLeft-$('nav').offsetLeft-16;
+ if(SQL&&!tab())run()}
+function help(m){let x;
+ if(x=m.match(/no such column: (.+)/))return `There is no column “${x[1]}”. Check the spelling in the tables below. Is it text? Then it needs 'single quotes'.`;
+ if(x=m.match(/no such table: (.+)/))return `There is no table “${x[1]}”. The tables are customers, products and orders.`;
+ if(x=m.match(/ambiguous column name: (.+)/))return `“${x[1]}” exists in two tables. Write the table first, for example c.${x[1].split('.').pop()}.`;
+ if(x=m.match(/near "(.+)": syntax error/))return `SQL does not understand the query near “${x[1]}”. Look just before it: a missing comma, an extra comma or a wrong keyword?`;
+ if(/incomplete input/.test(m))return 'The query is not finished. Is a bracket or a word missing at the end?';
+ if(/unrecognized token/.test(m))return 'A quote is probably not closed. Text needs one quote on each side.';
+ return 'Error: '+m}
+function run(){if(!SQL)return;const sql=$('sql').value.trim(),q=Q();$('out').innerHTML='';
+ if(!sql)return say('Write a query first.','bad');
+ let r;try{r=exec(SQL,sql,q&&q.a)}catch(e){return say(help(e.message),'bad')}
+ if(r)$('out').innerHTML=grid(r);
+ if(!q)return say(r?r.values.length+(r.values.length===1?' row':' rows'):'Done. The query ran and returned no rows.');
+ const w=judge(r,exec(SQL,q.s,q.a),q);if(w)return say(w,'bad');
+ S.done[id()]=1;save();nav();$('tabs').children[tab()].textContent='Exercise '+tab()+' ✓';
+ say(tab()<L[cur].q.length?'Correct! Try the next exercise.':cur<L.length-1?'Correct! You can go to the next lesson.':'Correct!','ok')}
+$('run').onclick=run;$('sql').oninput=()=>{S.draft[id()]=$('sql').value;save()};
+$('sql').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab[cur]=+b.dataset.j;save();lab();if(!tab())run()}};
+$('tip').onclick=()=>say('Hint: '+Q().h);$('sol').onclick=()=>say('One solution:\n'+Q().s);
+$('rst').onclick=()=>{delete S.draft[id()];save();lab()};
+const go=()=>{const n=+(location.hash.match(/^#lesson-(\d+)$/)||[])[1];cur=n>=1&&n<=L.length?n-1:0;lesson()};
+addEventListener('hashchange',()=>{go();scrollTo(0,0)});
+go();
+const s=document.createElement('script');s.src='lib/sql-asm.js';
+const fail=()=>{$('run').textContent='Database not loaded';say('The database could not load. Check your connection and reload the page.','bad')};
+s.onerror=fail;s.onload=()=>initSqlJs().then(x=>{SQL=x;$('run').disabled=false;$('run').textContent='Run query';
+ $('tbl').innerHTML=[['customers','One row per customer.'],['products','One row per product.'],['orders','One row per order. customer_id and product_id point to the id in the other two tables.']].map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p><div class="scroll">${grid(exec(SQL,'SELECT * FROM '+t))}</div></div>`).join('');
+ if(!tab())run()}).catch(fail);
+document.head.append(s);
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>$('install').hidden=true);
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
